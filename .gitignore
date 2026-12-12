@@ -1,0 +1,14 @@
+# 中间文件与抓取残留（本地保留，不入库）
+_old/
+
+# 系统 / 编辑器
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# 临时文件
+*.log
+*.tmp
+~$*

@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OW2 交流小助手</title>
+<style>
+:root{--bg:#0f111a;--card:#181b2a;--card2:#141726;--line:#2a2e44;--txt:#e8eaf6;--mut:#8b90ad;--acc:#f5a623;--ok:#7bd88f}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI','Microsoft YaHei','Malgun Gothic','Yu Gothic',system-ui,sans-serif;
+ background:radial-gradient(1100px 520px at 72% -8%,#242c52 0%,transparent 62%),var(--bg);color:var(--txt)}
+.wrap{max-width:900px;margin:0 auto;padding:30px 18px 70px}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:.5px}
+h1 span{color:var(--acc)}
+.sub{color:var(--mut);font-size:13px;line-height:1.7;margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:12px;color:var(--mut);margin:0 0 6px}
+select,button,textarea{font-family:inherit}
+select,textarea{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);
+ background:var(--card2);color:var(--txt);font-size:14px}
+select:focus,textarea:focus{outline:1px solid var(--acc)}
+button{cursor:pointer;border-radius:9px;font-size:14px;padding:11px 12px;border:1px solid var(--line);
+ background:var(--card2);color:var(--txt);transition:.15s}
+button:hover{filter:brightness(1.15)}
+.btn{background:linear-gradient(135deg,var(--acc),#ff8a5c);border:none;color:#231700;font-weight:700;font-size:15px}
+.row{display:flex;gap:10px;margin-bottom:14px}
+.row .btn{flex:1.4}
+.row button{flex:1}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-bottom:10px;min-height:22px}
+.meta i{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-style:normal}
+.out{font-size:17px;line-height:1.8;white-space:pre-wrap;word-break:break-word;min-height:56px}
+.out.ph{color:var(--mut);font-size:14px}
+.gloss{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);
+ font-size:13px;line-height:1.7;color:var(--mut);display:none}
+.gloss.on{display:block}
+.gloss b{color:var(--acc);font-weight:600;font-size:11px;letter-spacing:.5px;margin-right:6px;
+ background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+details summary{cursor:pointer;font-size:14px;color:var(--acc);outline:none;user-select:none}
+details summary::marker{color:var(--mut)}
+.dbody{margin-top:14px}
+textarea{resize:vertical;min-height:96px;line-height:1.6;font-size:13px}
+.hint{font-size:12px;color:var(--mut);line-height:1.7;margin:8px 0 10px}
+.hint code{background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:11px}
+.imrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.imrow button{flex:1;min-width:110px;font-size:13px;padding:9px}
+.imrow select{flex:1;min-width:110px;width:auto}
+.list{margin-top:12px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:9px;display:none}
+.list.on{display:block}
+.item{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5}
+.item:last-child{border-bottom:none}
+.item .tag{flex:none;font-size:11px;color:var(--mut);background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-top:1px}
+.item .tx{flex:1;word-break:break-word}
+.item .gx{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.item .del{flex:none;background:none;border:none;color:#ff6b81;cursor:pointer;font-size:15px;padding:0 4px;line-height:1}
+.cnt{font-size:12px;color:var(--mut);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ok);color:#0c2013;
+ padding:8px 18px;border-radius:99px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+footer{margin-top:26px;font-size:12px;color:var(--mut);line-height:1.8;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>OW2 <span>交流</span>小助手</h1>
+  <p class="sub">
+    选英雄 · 选局内行为 · 选语言 · 选交流等级 —— 面向对局表现的交流用语，<b>不含任何脏话、人身攻击或歧视性内容</b>。
+    四种语言各写各的，不是互译；非中文的句子下方会显示中文意思。
+  </p>
+
+  <div class="card">
+    <div class="grid">
+      <div><label for="selHero">英雄（中文）</label><select id="selHero"></select></div>
+      <div><label for="selBeh">局内行为</label><select id="selBeh"></select></div>
+      <div><label for="selLang">文案语言</label>
+        <select id="selLang">
+          <option value="zh">中文 · 交流</option>
+          <option value="en">English · chat</option>
+          <option value="kr">한국어 · 대화</option>
+          <option value="ja">日本語 · 会話</option>
+        </select>
+      </div>
+      <div><label for="selLvl">交流等级</label>
+        <select id="selLvl">
+          <option value="0">Lv.1 温和交流</option>
+          <option value="1">Lv.2 委婉交流</option>
+          <option value="2" selected>Lv.3 坦诚交流</option>
+          <option value="3">Lv.4 直接交流</option>
+          <option value="4">Lv.5 深度交流</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <button class="btn" id="btnGen">生成一句</button>
+    <button id="btnRnd">随机</button>
+    <button id="btnCopy">复制</button>
+  </div>
+
+  <div class="card">
+    <div class="meta" id="meta"></div>
+    <div class="out ph" id="out">选好四个下拉框，点「生成一句」。</div>
+    <div class="gloss" id="gloss"></div>
+  </div>
+
+  <div class="card">
+    <details id="impBox">
+      <summary>导入自定义文本</summary>
+      <div class="dbody">
+        <p class="hint">
+          每行一条。可用占位符 <code>{H}</code> 英雄名 · <code>{B}</code> 行为 · <code>{R}</code> 职责。<br>
+          非中文想加中文释义，用 <code>原文 ## 中文意思</code> 的格式。<br>
+          也支持 JSON：字符串数组，或 <code>{"lines":[{"t":"原文","g":"中文"}]}</code>。
+        </p>
+        <textarea id="impText" placeholder="例如：&#10;{H} 这波 {B}，我愿称之为艺术&#10;{H} with {B}? Bold. ## {H} 配 {B}？胆子不小。"></textarea>
+        <div class="imrow">
+          <select id="impLang">
+            <option value="zh">导入到：中文</option>
+            <option value="en">导入到：English</option>
+            <option value="kr">导入到：한국어</option>
+            <option value="ja">导入到：日本語</option>
+          </select>
+          <select id="impLvl">
+            <option value="-1">全部交流等级</option>
+            <option value="0">Lv.1 温和</option>
+            <option value="1">Lv.2 委婉</option>
+            <option value="2">Lv.3 坦诚</option>
+            <option value="3">Lv.4 直接</option>
+            <option value="4">Lv.5 深度</option>
+          </select>
+        </div>
+        <div class="imrow">
+          <button id="btnImp">导入框内文本</button>
+          <button id="btnFile">从文件导入…</button>
+          <button id="btnExport">导出 JSON</button>
+          <button id="btnClear" style="color:#ff6b81">清空自定义</button>
+        </div>
+        <input type="file" id="fileInput" accept=".txt,.json,text/plain,application/json" style="display:none">
+        <div class="cnt" id="impCnt"></div>
+        <div class="list" id="impList"></div>
+      </div>
+    </details>
+  </div>
+
+  <footer>
+    纯前端单文件 · 数据保存在你浏览器本地（localStorage）· 不上传任何内容<br>
+    英雄译名取自官方中文 / 한국어 / 日本語 版本 · 内容仅针对对局表现，不代表对任何人的评价。
+  </footer>
+</div>
+<div class="toast" id="toast">已复制 ✓</div>
+
+<script>
+var DATA = {"heroes":[{"role":"tank","en":"Orisa","zh":"奥丽莎","kr":"오리사","ja":"オリーサ"},{"role":"tank","en":"Zarya","zh":"查莉娅","kr":"자리야","ja":"ザリア"},{"role":"tank","en":"Hazard","zh":"骇灾","kr":"해저드","ja":"ハザード"},{"role":"tank","en":"Domina","zh":"金驭","kr":"도미나","ja":"ドミナ"},{"role":"tank","en":"Ramattra","zh":"拉玛刹","kr":"라마트라","ja":"ラマットラ"},{"role":"tank","en":"Reinhardt","zh":"莱因哈特","kr":"라인하르트","ja":"ラインハルト"},{"role":"tank","en":"Roadhog","zh":"路霸","kr":"로드호그","ja":"ロードホッグ"},{"role":"tank","en":"Mauga","zh":"毛加","kr":"마우가","ja":"マウガ"},{"role":"tank","en":"Doomfist","zh":"末日铁拳","kr":"둠피스트","ja":"ドゥームフィスト"},{"role":"tank","en":"Wrecking Ball","zh":"破坏球","kr":"레킹볼","ja":"レッキング・ボール"},{"role":"tank","en":"Winston","zh":"温斯顿","kr":"윈스턴","ja":"ウィンストン"},{"role":"tank","en":"Sigma","zh":"西格玛","kr":"시그마","ja":"シグマ"},{"role":"tank","en":"Junker Queen","zh":"渣客女王","kr":"정커퀸","ja":"ジャンカー・クイーン"},{"role":"tank","en":"D.Mon","zh":"D.Mon","kr":"D.Mon","ja":"D.Mon"},{"role":"tank","en":"D.Va","zh":"D.Va","kr":"D.Va","ja":"D.Va"},{"role":"dps","en":"Emre","zh":"埃姆雷","kr":"엠레","ja":"エムレ"},{"role":"dps","en":"Ashe","zh":"艾什","kr":"애쉬","ja":"アッシュ"},{"role":"dps","en":"Anran","zh":"安燃","kr":"안란","ja":"アンラン"},{"role":"dps","en":"Hanzo","zh":"半藏","kr":"한조","ja":"ハンゾー"},{"role":"dps","en":"Bastion","zh":"堡垒","kr":"바스티온","ja":"バスティオン"},{"role":"dps","en":"Pharah","zh":"法老之鹰","kr":"파라","ja":"ファラ"},{"role":"dps","en":"Freja","zh":"弗蕾娅","kr":"프레야","ja":"フレイヤ"},{"role":"dps","en":"Hudson","zh":"哈德逊","kr":"허드슨","ja":"ハドソン"},{"role":"dps","en":"Widowmaker","zh":"黑百合","kr":"위도우메이커","ja":"ウィドウメイカー"},{"role":"dps","en":"Echo","zh":"回声","kr":"에코","ja":"エコー"},{"role":"dps","en":"Cassidy","zh":"卡西迪","kr":"캐서디","ja":"キャスディ"},{"role":"dps","en":"Junkrat","zh":"狂鼠","kr":"정크랫","ja":"ジャンクラット"},{"role":"dps","en":"Tracer","zh":"猎空","kr":"트레이서","ja":"トレーサー"},{"role":"dps","en":"Mei","zh":"美","kr":"메이","ja":"メイ"},{"role":"dps","en":"Soldier: 76","zh":"士兵：76","kr":"솔저: 76","ja":"ソルジャー76"},{"role":"dps","en":"Reaper","zh":"死神","kr":"리퍼","ja":"リーパー"},{"role":"dps","en":"Shion","zh":"死怨","kr":"시온","ja":"シオン"},{"role":"dps","en":"Sojourn","zh":"索杰恩","kr":"소전","ja":"ソジョーン"},{"role":"dps","en":"Venture","zh":"探奇","kr":"벤처","ja":"ベンチャー"},{"role":"dps","en":"Torbjörn","zh":"托比昂","kr":"토르비욘","ja":"トールビョーン"},{"role":"dps","en":"Sierra","zh":"西拉","kr":"시에라","ja":"シエラ"},{"role":"dps","en":"Genji","zh":"源氏","kr":"겐지","ja":"ゲンジ"},{"role":"dps","en":"Vendetta","zh":"斩仇","kr":"벤데타","ja":"ヴェンデッタ"},{"role":"dps","en":"Symmetra","zh":"秩序之光","kr":"시메트라","ja":"シンメトラ"},{"role":"sup","en":"Ana","zh":"安娜","kr":"아나","ja":"アナ"},{"role":"sup","en":"Baptiste","zh":"巴蒂斯特","kr":"바티스트","ja":"バティスト"},{"role":"sup","en":"Brigitte","zh":"布丽吉塔","kr":"브리기테","ja":"ブリギッテ"},{"role":"sup","en":"Zenyatta","zh":"禅雅塔","kr":"젠야타","ja":"ゼニヤッタ"},{"role":"sup","en":"Jetpack Cat","zh":"飞天猫","kr":"제트팩 캣","ja":"ジェットパック・キャット"},{"role":"sup","en":"Sombra","zh":"黑影","kr":"솜브라","ja":"ソンブラ"},{"role":"sup","en":"Lúcio","zh":"卢西奥","kr":"루시우","ja":"ルシオ"},{"role":"sup","en":"Moira","zh":"莫伊拉","kr":"모이라","ja":"モイラ"},{"role":"sup","en":"Mizuki","zh":"瑞稀","kr":"미즈키","ja":"ミズキ"},{"role":"sup","en":"Lifeweaver","zh":"生命之梭","kr":"라이프위버","ja":"ライフウィーバー"},{"role":"sup","en":"Mercy","zh":"天使","kr":"메르시","ja":"マーシー"},{"role":"sup","en":"Wuyang","zh":"无漾","kr":"우양","ja":"ウーヤン"},{"role":"sup","en":"Kiriko","zh":"雾子","kr":"키리코","ja":"キリコ"},{"role":"sup","en":"Doctrine","zh":"血律","kr":"독트린","ja":"ドクトリン"},{"role":"sup","en":"Illari","zh":"伊拉锐","kr":"일라리","ja":"イラリー"},{"role":"sup","en":"Juno","zh":"朱诺","kr":"주노","ja":"ジュノ"}],"behaviors":[{"cat":{"zh":"选人阶段","en":"Draft phase","kr":"영웅 선택","ja":"ヒーロー選択"},"list":[{"zh":"五个输出位","en":"instalocking five DPS","kr":"다섯 명 전부 딜러","ja":"5人全員アタッカー"},{"zh":"秒锁不看阵容","en":"instalocking with no comp","kr":"조합 안 보고 즉시 픽","ja":"構成無視の即ロック"},{"zh":"该补位不补","en":"refusing to fill","kr":"보충 픽 없음","ja":"補欠ゼロ"},{"zh":"抢了别人的位置","en":"taking someone else's role","kr":"남의 포지션 선점","ja":"他人のロール奪取"},{"zh":"开局就锁","en":"locking in on the first second","kr":"시작 1초 만에 픽","ja":"開始1秒のロック"},{"zh":"排位练英雄","en":"practicing a hero in ranked","kr":"랭크에서 영웅 연습","ja":"ランクでのヒーロー練習"}]},{"cat":{"zh":"对局中","en":"In game","kr":"경기 중","ja":"試合中"},"list":[{"zh":"不跟奶各跑各的","en":"scattering off the supports","kr":"서포터 두고 각자 흩어짐","ja":"サポート無視の単独行動"},{"zh":"满地图乱跑","en":"laps around the whole map","kr":"맵 전체를 혼자 뛰어다님","ja":"マップ全域の単独散歩"},{"zh":"捡血包比杀人还勤","en":"farming health packs","kr":"킬보다 힐팩이 더 많음","ja":"キルより多いヘルスパック"},{"zh":"只捡不说","en":"silent pack grabbing","kr":"먹고도 말 한마디 없음","ja":"無言のヘルスパック漁り"},{"zh":"被同一个人反复击杀","en":"dying to the same enemy","kr":"같은 적에게 반복 사망","ja":"同じ敵への連続デス"},{"zh":"不切针对英雄","en":"never switching counters","kr":"카운터 픽 안 함","ja":"カウンター無視のピック"},{"zh":"卡在出生点","en":"camping at spawn","kr":"스폰에 계속 머묾","ja":"スポーン居座り"},{"zh":"金枪零伤害","en":"a golden gun and zero damage","kr":"황금 총에 딜 0","ja":"ゴールドガンでダメージ0"},{"zh":"奶量为零","en":"zero healing done","kr":"힐량 0","ja":"ヒール量ゼロ"},{"zh":"挡奶挡弹挡路","en":"blocking heals and bullets","kr":"힐도 총알도 길도 막음","ja":"ヒール・弾・通路の三重封鎖"},{"zh":"站着等死","en":"standing still to die","kr":"서서 죽기만 기다림","ja":"棒立ちのまま被弾"},{"zh":"开团前先送","en":"dying just before the fight","kr":"교전 직전 사망","ja":"集団戦直前の死亡"}]},{"cat":{"zh":"心态类","en":"Mentality","kr":"멘탈","ja":"メンタル"},"list":[{"zh":"挂机刷经验","en":"idling for XP","kr":"경험치만 먹고 방치","ja":"経験値稼ぎで放置"},{"zh":"死了就挂","en":"AFK right after dying","kr":"죽고 나서 잠수","ja":"死亡後の放置"},{"zh":"狂发快捷消息","en":"voice line spam","kr":"단축 메시지 도배","ja":"ボイスコマンド連打"},{"zh":"逆风就退","en":"leaving when it gets hard","kr":"불리해지면 퇴장","ja":"劣勢で退出"},{"zh":"摆烂不练","en":"coasting instead of practicing","kr":"연습 없이 대충","ja":"練習なしの手抜き"}]}],"templates":{"zh":{"levels":[[{"t":"{H}这{B}，说实话有点浪费这英雄了。","g":""},{"t":"看{H}整局在那儿{B}，我一开始以为是有战术的。","g":""},{"t":"{H}会{B}也算本事，就是这局用不上。","g":""},{"t":"{H}能{B}成这样我不意外，比分就是这么来的。","g":""},{"t":"{H}你要是少点{B}，这局真不至于这么难看。","g":""},{"t":"{H}这{B}，训练场应该没少去。","g":""},{"t":"{H}的{B}我看了三遍，还是没看懂在干什么。","g":""},{"t":"{H}这波{B}，队友血压应该比我高。","g":""}],[{"t":"{H}出了{B}这档事，我就不指望这局能赢了。","g":""},{"t":"{H}能一边{B}一边还有伤害，一心二用挺强。","g":""},{"t":"{H}的{B}是全队最稳定的输出，稳定拖后腿。","g":""},{"t":"{H}你{B}的时候，我在想你是不是进错游戏了。","g":""},{"t":"{H}这么{B}队友还没退，修养是真好。","g":""},{"t":"{H}把{B}玩成常规操作，这英雄是真白给你了。","g":""},{"t":"{H}整局就干一件事：{B}，还挺专注。","g":""},{"t":"{H}这么爱{B}，建议换个不需要赢的模式。","g":""}],[{"t":"{H}这{B}能带崩全队，指挥能力不一般。","g":""},{"t":"{H}的{B}，让我重新认识了这英雄的下限。","g":""},{"t":"{H}用{B}证明了一件事：这英雄真挑人。","g":""},{"t":"{H}你{B}的水平，队友得练多久心态才顶得住。","g":""},{"t":"{H}这{B}，对面估计都在想这人怎么还没被换。","g":""},{"t":"{H}能把{B}打成常规，也算持之以恒。","g":""},{"t":"{H}这局唯一的贡献是{B}，还挺专一。","g":""},{"t":"{H}的{B}让我明白，有些人真的只是来凑人数的。","g":""}],[{"t":"{H}这{B}，写进反面教材都嫌误导新人。","g":""},{"t":"{H}能一直{B}还不觉得有问题，这心态我先服。","g":""},{"t":"{H}的{B}稳定到我开始怀疑这是不是设定。","g":""},{"t":"{H}你{B}的时候，队友的心跟着你一起没了。","g":""},{"t":"{H}这{B}，我这辈子第一次见英雄本尊会这么演。","g":""},{"t":"{H}能把{B}玩出艺术感，建议去申请个展位。","g":""},{"t":"{H}的{B}，我录下来都能当教学视频，反面那种。","g":""},{"t":"{H}这{B}持续一整局，我怀疑你根本不会别的。","g":""}],[{"t":"{H}能{B}到这个份上，这英雄怕是要跟你道歉。","g":""},{"t":"{H}的{B}已经超出了失误范畴，属于天赋。","g":""},{"t":"{H}用{B}把队友的希望全送走了，服务态度很好。","g":""},{"t":"{H}这{B}，我建议英雄本尊出面声明一下跟你不熟。","g":""},{"t":"{H}能这么稳定地{B}，对手都该谢谢你。","g":""},{"t":"{H}的{B}说明，这英雄在你手上是真的很努力了。","g":""},{"t":"{H}你{B}的时候，我感觉这局剧本已经写完了。","g":""},{"t":"{H}这{B}，我赢了你都算我欺负人。","g":""}]]},"en":{"levels":[[{"t":"{H} doing {B} kind of wastes the hero, honestly.","g":"{H}干{B}这事，说实话有点浪费这英雄。"},{"t":"Watching {H} with {B}, I assumed there was a plan.","g":"看{H}那么{B}，我以为是有计划的。"},{"t":"{H} and {B} is a skill. Just not one this game needed.","g":"{H}加{B}也算本事，只是这局用不上。"},{"t":"{H} doing {B} explains the scoreline.","g":"{H}在那儿{B}，比分就说得通了。"},{"t":"Less {B} on {H} and this might have been a game.","g":"{H}少点{B}，这局还能打。"},{"t":"{H} with {B} — the practice range is showing.","g":"{H}这{B}，训练场的痕迹挺明显。"},{"t":"I rewatched {H} doing {B}. Still no idea.","g":"{H}那波{B}我看了三遍，还是没懂。"},{"t":"{H} on {B} is doing numbers to my blood pressure.","g":"{H}这么{B}，我血压数据挺好看。"}],[{"t":"Once {H} started {B}, the outcome was decided.","g":"{H}一开始{B}，结果就定了。"},{"t":"{H} managed {B} and damage at once. Impressive multitasking.","g":"{H}一边{B}一边还有伤害，一心二用挺强。"},{"t":"{H} with {B} is the most consistent thing on this team.","g":"{H}的{B}是全队最稳定的输出，稳定拖后腿。"},{"t":"When {H} does {B}, I check if you queued the right game.","g":"{H}那么{B}，我怀疑你进错游戏了。"},{"t":"{H} on {B} and nobody left — that's restraint.","g":"{H}这么{B}队友还没退，修养真好。"},{"t":"{H} has {B} down to a routine. Shame about the hero.","g":"{H}把{B}玩成常规操作，这英雄真白给了。"},{"t":"{H} does exactly one thing all game: {B}. Focused, at least.","g":"{H}整局就干一件事：{B}，还挺专注。"},{"t":"{H} loves {B} this much, try a mode where winning doesn't matter.","g":"{H}这么爱{B}，去玩个不用赢的模式吧。"}],[{"t":"{H} with {B} took the whole team down. That's leadership.","g":"{H}这{B}能带崩全队，领导力不一般。"},{"t":"{H} doing {B} redefined the hero's floor for me.","g":"{H}的{B}，让我重新认识了这英雄的下限。"},{"t":"{H} on {B} proves one thing: the hero picks its players.","g":"{H}用{B}证明了这英雄挑人。"},{"t":"{H} doing {B} all game — your team has serious mental.","g":"{H}整局{B}，你队友心态是真好。"},{"t":"{H} with {B} and the enemy must wonder why nobody swapped you.","g":"{H}这么{B}，对面都纳闷怎么没人换你。"},{"t":"{H} made {B} standard procedure. Consistency.","g":"{H}把{B}打成常规操作，挺坚持。"},{"t":"{H} contributed exactly {B}. Very single-minded.","g":"{H}唯一的贡献就是{B}，很专一。"},{"t":"{H} doing {B} confirms some people are here to fill a slot.","g":"{H}这么{B}，说明有些人真就是来凑人数的。"}],[{"t":"{H} doing {B} is a bad example even for a bad example.","g":"{H}这{B}，当反面教材都嫌误导人。"},{"t":"{H} keeps {B} and sees nothing wrong. Confidence respected.","g":"{H}一直{B}还不觉得有问题，这自信我服。"},{"t":"{H} with {B} is so consistent I suspect it's a setting.","g":"{H}的{B}稳定到我怀疑是设定。"},{"t":"When {H} does {B}, the team's hope goes with it.","g":"{H}一{B}，队友的希望跟着走了。"},{"t":"{H} with {B} is the first time I've seen a hero throw itself.","g":"{H}这{B}，我第一次见英雄本尊在演。"},{"t":"{H} made {B} art. Frame it.","g":"{H}把{B}玩成艺术了，可以裱起来。"},{"t":"I could record {H} doing {B} as a tutorial. The cautionary kind.","g":"{H}那{B}能录成教学，反面那种。"},{"t":"{H} did {B} the entire game. Do you know anything else?","g":"{H}整局都在{B}，你会别的吗？"}],[{"t":"{H} doing {B} this well — the hero should apologize.","g":"{H}能{B}到这份上，英雄该道歉了。"},{"t":"{H} with {B} is past mistakes. That's talent.","g":"{H}的{B}已经超越失误，属于天赋。"},{"t":"{H} used {B} to escort the team's hopes out. Great service.","g":"{H}用{B}把队友的希望全送走了，服务挺好。"},{"t":"{H} with {B} like that — the hero should deny knowing you.","g":"{H}这{B}，英雄本尊该声明跟你不熟。"},{"t":"{H} so reliably doing {B} — the enemy should thank you.","g":"{H}这么稳定地{B}，对面该谢谢你。"},{"t":"{H} on {B} means the hero is doing its best with what it has.","g":"{H}的{B}说明英雄在你手上已经很努力了。"},{"t":"Once {H} started {B}, the script was written.","g":"{H}一{B}，这局剧本就写完了。"},{"t":"{H} with {B} — if I win now it's bullying.","g":"{H}这{B}，我现在赢了算欺负人。"}]]},"kr":{"levels":[[{"t":"{H}의 {B}, 솔직히 영웅이 아깝다.","g":"{H}这么{B}，说实话挺浪费这英雄。"},{"t":"{H}, {B} 하는 걸 보면서 계획이 있는 줄 알았어.","g":"看{H}那样{B}，我以为是有计划的。"},{"t":"{H}에 {B} — 이것도 능력인데, 이 판엔 필요 없는 능력.","g":"{H}加{B}也算本事，这局用不上。"},{"t":"{H}, {B} 하니까 왜 점수가 저런지 이해되네.","g":"{H}这么{B}，比分就懂了。"},{"t":"{H}의 {B}만 줄였어도 이 판은 해볼 만했어.","g":"{H}的{B}少点，这局还能打。"},{"t":"{H}의 {B}, 연습장 냄새가 나네.","g":"{H}这{B}，一股训练场味。"},{"t":"{H}의 {B}, 세 번 봤는데 아직도 모르겠어.","g":"{H}那{B}我看了三遍还没懂。"},{"t":"{H}, {B} 하니까 내 혈압이 아주 건강해.","g":"{H}这么{B}，我血压特别健康。"}],[{"t":"{H}의 {B}, 그게 시작된 순간 결과는 정해졌어.","g":"{H}的{B}一开始，结果就定了。"},{"t":"{H}, {B} 하면서 딜도 넣었어. 멀티태스킹 대단해.","g":"{H}一边{B}一边还有伤害，一心二用厉害。"},{"t":"{H}의 {B}, 이 팀에서 제일 안정적이야. 안정적으로 발목 잡는 거.","g":"{H}的{B}是全队最稳的，稳定拖后腿。"},{"t":"{H}, {B} 하는 거 보면 게임을 잘못 켠 것 같아.","g":"{H}那么{B}，像开错游戏了。"},{"t":"{H}, 이렇게 {B} 하는데 아무도 안 나갔다는 게 신기해.","g":"{H}这么{B}还没人退，挺神奇。"},{"t":"{H}의 {B}, 이제 일상이야. 영웅이 아깝다.","g":"{H}的{B}已经日常了，英雄可惜了。"},{"t":"{H}, 한 판 내내 {B}만 해. 집중력은 좋네.","g":"{H}整局只干{B}，专注力不错。"},{"t":"{H}, {B} 좋아하는 만큼 이기는 건 상관없는 모드로 가.","g":"{H}这么爱{B}，去玩不用赢的模式吧。"}],[{"t":"{H}의 {B} 하나로 팀 전체가 같이 내려갔어. 지휘력 대단해.","g":"{H}光凭{B}就把全队带崩了，指挥力真强。"},{"t":"{H}의 {B} 덕분에 이 영웅의 하한선을 알게 됐어.","g":"靠{H}的{B}，我认识了这英雄的下限。"},{"t":"{H}의 {B}, 그게 증명하는 건 하나야. 영웅이 사람을 가린다는 것.","g":"{H}的{B}证明一件事：英雄挑人。"},{"t":"{H}, {B} 하는 동안 팀 멘탈이 버틴 게 대단해.","g":"{H}一直{B}队友心态还能撑，厉害。"},{"t":"{H}의 {B}, 그걸 보면 상대도 왜 안 바꾸는지 궁금할 거야.","g":"{H}这么{B}，对面也纳闷为什么不换人。"},{"t":"{H}, {B} — 그걸 표준 절차로 만들었어. 꾸준함이야.","g":"{H}把{B}变成标准流程了，很坚持。"},{"t":"{H}의 이번 판 기여는 {B} 하나뿐이야. 아주 일관돼.","g":"{H}这局的贡献只有{B}，很一致。"},{"t":"{H}의 {B}, 그걸 보면 어떤 사람은 인원 채우러 온 게 맞아.","g":"{H}这{B}说明有些人就是来凑人数的。"}],[{"t":"{H}의 {B}, 반면교사로도 부적절해. 신인을 잘못 가르쳐.","g":"{H}的{B}当反面教材都不合适，会教坏新人。"},{"t":"{H}, 계속 {B} 하면서 아무 문제 없다고 생각해. 배짱은 인정.","g":"{H}一直{B}还觉得没问题，胆量我认。"},{"t":"{H}의 {B}, 너무 일정해서 이게 설정인가 싶어.","g":"{H}的{B}太稳定了，我怀疑是设定。"},{"t":"{H}, {B} 하는 순간 팀의 희망도 같이 나갔어.","g":"{H}一{B}，队友的希望也走了。"},{"t":"{H}의 {B}, 영웅 본인이 연기하는 걸 처음 봤어.","g":"{H}这{B}，我第一次见英雄本尊在演。"},{"t":"{H}, {B} — 그걸 예술로 만들었어. 액자에 넣어도 돼.","g":"{H}把{B}做成艺术了，可以裱起来。"},{"t":"{H}의 {B}, 교재로 쓸 수 있어. 반면교사로.","g":"{H}的{B}能当教材，反面那种。"},{"t":"{H}, 한 판 내내 {B}만 했어. 다른 건 할 줄 알아?","g":"{H}整局都在{B}，别的会吗？"}],[{"t":"{H}, 이 정도로 {B} 하다니, 영웅이 사과해야 해.","g":"{H}能{B}到这份上，英雄该道歉。"},{"t":"{H}의 {B}, 실수 단계를 넘었어. 재능이야.","g":"{H}的{B}超过失误范畴了，是天赋。"},{"t":"{H}, {B} — 그걸로 팀의 희망을 전부 배웅했어. 서비스 정신 좋네.","g":"{H}用{B}把队友的希望全送走了，服务精神真好。"},{"t":"{H}, 그 {B}… 영웅 본인이 너랑 모른다고 해야겠다.","g":"{H}，那{B}… 英雄本尊得说不认识你。"},{"t":"{H}, 이렇게 안정적으로 {B} 하니 상대가 고마워해야 해.","g":"{H}这么稳定地{B}，对面该谢谢你。"},{"t":"{H}의 {B}, 그걸 보면 영웅이 가진 걸 다 쓰고 있는 거야.","g":"{H}的{B}说明英雄已经尽力了。"},{"t":"{H}의 {B}, 그게 나온 순간 대본이 완성됐어.","g":"{H}的{B}一出来，剧本就写完了。"},{"t":"{H}의 {B}… 이 상태로 이기면 내가 괴롭히는 거지.","g":"{H}这{B}… 这样赢了算我欺负人。"}]]},"ja":{"levels":[[{"t":"{H}が{B}、正直ヒーローがもったいない。","g":"{H}这么{B}，说实话浪费英雄。"},{"t":"{H}の{B}を見て、作戦があるのかと思った。","g":"看{H}那样{B}，我以为有战术。"},{"t":"{H}に{B}、これも技術だね。この試合に要らない技術。","g":"{H}加{B}也是技术，这局用不上的技术。"},{"t":"{H}の{B}のおかげでスコアが納得できる。","g":"{H}那么{B}，比分就说得通。"},{"t":"{H}の{B}さえ減らせば、この試合は成立してた。","g":"{H}的{B}少点，这局还能打。"},{"t":"{H}の{B}、練習場の匂いがする。","g":"{H}这{B}，有训练场味。"},{"t":"{H}の{B}を三回見たけど、まだ分からない。","g":"{H}那{B}我看三遍还没懂。"},{"t":"{H}の{B}のたびに、血圧がとても健康になる。","g":"{H}每次{B}，我血压特别健康。"}],[{"t":"{H}の{B}が始まった瞬間、結果は決まってた。","g":"{H}的{B}一开始，结果就定了。"},{"t":"{H}は{B}とダメージを同時にやってた。器用だね。","g":"{H}一边{B}一边还有伤害，真灵巧。"},{"t":"{H}の{B}はこのチームで一番安定してる。安定して足を引っ張る。","g":"{H}的{B}是全队最稳的，稳定拖后腿。"},{"t":"{H}の{B}を見ると、ゲーム間違えたのかと思う。","g":"{H}那么{B}，像选错游戏。"},{"t":"{H}の{B}がこれだけなのに、誰も抜けなかったのが不思議。","g":"{H}这么{B}还没人退，真奇怪。"},{"t":"{H}の{B}はもう日常だね。ヒーローがかわいそう。","g":"{H}的{B}已经日常了，英雄可怜。"},{"t":"{H}は一試合ずっと{B}だけ。集中力はいいね。","g":"{H}整局只{B}，专注力不错。"},{"t":"{H}がそこまで{B}好きなら、勝敗が要らないモードへどうぞ。","g":"{H}这么爱{B}，去玩不用赢的模式吧。"}],[{"t":"{H}の{B}ひとつでチームごと落ちた。指揮能力すごいね。","g":"{H}光靠{B}就把全队带崩了，指挥力真强。"},{"t":"{H}の{B}のおかげで、このヒーローの下限を知った。","g":"靠{H}的{B}，我知道了这英雄的下限。"},{"t":"{H}の{B}が証明したのは一つ。ヒーローは人を選ぶ。","g":"{H}的{B}证明一件事：英雄挑人。"},{"t":"{H}が{B}を続けてる間、チームのメンタルが持ったのがすごい。","g":"{H}一直{B}队友心态还能撑，厉害。"},{"t":"{H}の{B}を見て、敵もなぜ交代しないのか不思議だろうね。","g":"{H}这么{B}，对面也纳闷为什么不换人。"},{"t":"{H}は{B}を標準手順にした。継続は力だね。","g":"{H}把{B}变成标准流程了，坚持就是力量。"},{"t":"{H}のこの試合の貢献は{B}だけ。とても一貫してる。","g":"{H}这局的贡献只有{B}，非常一致。"},{"t":"{H}の{B}を見ると、人数合わせで来た人もいるんだね。","g":"{H}这{B}说明有些人是来凑人数的。"}],[{"t":"{H}の{B}は反面教師としても不適切。新人を間違って育てる。","g":"{H}的{B}当反面教材都不合适，会教坏新人。"},{"t":"{H}は{B}を続けながら何も問題ないと思ってる。度胸は認める。","g":"{H}一直{B}还觉得没问题，胆量我认。"},{"t":"{H}の{B}が整いすぎて、これ設定なんじゃないかと思う。","g":"{H}的{B}太整齐了，我怀疑是设定。"},{"t":"{H}の{B}が出た瞬間、チームの希望も一緒に出て行った。","g":"{H}一{B}，队友的希望也一起走了。"},{"t":"{H}の{B}、ヒーロー本人が演技してるのを初めて見た。","g":"{H}这{B}，我第一次见英雄本尊在演。"},{"t":"{H}は{B}を芸術にした。額に入れてもいい。","g":"{H}把{B}变成艺术了，可以装裱。"},{"t":"{H}の{B}は教材にできる。反面教師として。","g":"{H}的{B}能当教材，反面例子。"},{"t":"{H}は一試合ずっと{B}だけだった。他にできることある？","g":"{H}整局都在{B}，还会别的吗？"}],[{"t":"{H}がここまで{B}なら、ヒーローが謝るべきだね。","g":"{H}能{B}到这份上，英雄该道歉。"},{"t":"{H}の{B}はミスの範囲を超えてる。才能だよ。","g":"{H}的{B}超出失误范围了，是才能。"},{"t":"{H}が{B}でチームの希望を全部見送った。サービス精神いいね。","g":"{H}用{B}把队友的希望全送走了，服务精神真好。"},{"t":"{H}、その{B}…ヒーロー本人が君と知り合いじゃないと言うべきだ。","g":"{H}，那{B}… 英雄本尊得说不认识你。"},{"t":"{H}がこれだけ安定して{B}なら、敵が感謝すべきだ。","g":"{H}这么稳定{B}，对面该感谢你。"},{"t":"{H}の{B}を見ると、ヒーローは持てる力を全部使ってる。","g":"{H}这{B}说明英雄把能用的都用了。"},{"t":"{H}の{B}、それが始まった瞬間に台本は完成してた。","g":"{H}的{B}一开始，剧本就完成了。"},{"t":"{H}の{B}…この状態で勝ったら、僕が虐めてるだけだ。","g":"{H}这{B}… 这样赢了就成我欺负人了。"}]]}},"roles":{"zh":{"tank":"坦克","dps":"输出","sup":"支援"},"en":{"tank":"Tank","dps":"DPS","sup":"Support"},"kr":{"tank":"돌격","dps":"공격","sup":"지원"},"ja":{"tank":"タンク","dps":"ダメージ","sup":"サポート"}}};
+var LVL = ['Lv.1 温和交流','Lv.2 委婉交流','Lv.3 坦诚交流','Lv.4 直接交流','Lv.5 深度交流'];
+var LANGNAME = { zh:'中文', en:'English', kr:'한국어', ja:'日本語' };
+var STORE = 'ow2sarc.custom.v3';
+var $ = function (id) { return document.getElementById(id); };
+
+var custom = [];
+function loadCustom() {
+  try {
+    var raw = localStorage.getItem(STORE);
+    if (!raw) return;
+    var arr = JSON.parse(raw);
+    if (Array.isArray(arr)) {
+      custom = arr.filter(function (x) {
+        return x && typeof x.t === 'string' && x.t.trim() &&
+               Object.prototype.hasOwnProperty.call(LANGNAME, x.lang);
+      }).map(function (x) {
+        return { t: x.t.trim(), g: (x.g || '').trim(), lang: x.lang,
+                 lvl: (x.lvl === -1 ? -1 : Math.max(0, Math.min(4, +x.lvl || 0))) };
+      });
+    }
+  } catch (e) { custom = []; }
+}
+function saveCustom() {
+  try { localStorage.setItem(STORE, JSON.stringify(custom)); } catch (e) {}
+}
+
+function curLang() { return $('selLang').value; }
+function roleLabel(lang, role) {
+  var m = DATA.roles[lang] || DATA.roles.zh;
+  return m[role] || DATA.roles.zh[role] || role;
+}
+function heroName(h, lang) { return h[lang] || h.zh || h.en; }
+function behName(b, lang) { return b[lang] || b.zh; }
+
+function heroLabel(h, lang) {
+  var zh = h.zh || h.en;
+  if (lang === 'zh') return zh;
+  var loc = heroName(h, lang);
+  return loc === zh ? zh : zh + ' · ' + loc;
+}
+function behLabel(b, lang) {
+  var zh = b.zh;
+  if (lang === 'zh') return zh;
+  var loc = behName(b, lang);
+  return loc === zh ? zh : zh + ' · ' + loc;
+}
+
+function fillHeroes() {
+  var sel = $('selHero'), lang = curLang(), prev = sel.value;
+  sel.innerHTML = '';
+  ['tank','dps','sup'].forEach(function (role) {
+    var members = DATA.heroes.filter(function (h) { return h.role === role; });
+    if (!members.length) return;
+    var og = document.createElement('optgroup');
+    og.label = roleLabel('zh', role) + '（' + members.length + '）';
+    members.forEach(function (h) {
+      var o = document.createElement('option');
+      o.value = h.en;
+      o.textContent = heroLabel(h, lang);
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  if (prev) {
+    var ok = Array.prototype.some.call(sel.options, function (o) { return o.value === prev; });
+    if (ok) sel.value = prev;
+  }
+}
+function fillBehaviors() {
+  var sel = $('selBeh'), lang = curLang(), prev = sel.value;
+  sel.innerHTML = '';
+  DATA.behaviors.forEach(function (c, i) {
+    var og = document.createElement('optgroup');
+    og.label = (c.cat.zh || '') + (lang === 'zh' ? '' : ' · ' + (c.cat[lang] || ''));
+    c.list.forEach(function (b) {
+      var o = document.createElement('option');
+      o.value = i + '|' + (b.zh || b.en);
+      o.textContent = behLabel(b, lang);
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  if (prev) {
+    var ok = Array.prototype.some.call(sel.options, function (o) { return o.value === prev; });
+    if (ok) sel.value = prev;
+  }
+}
+
+function pool(lang, lvl) {
+  var base = (DATA.templates[lang] && DATA.templates[lang].levels[lvl]) || [];
+  var extra = custom.filter(function (c) {
+    return c.lang === lang && (c.lvl === -1 || c.lvl === lvl);
+  }).map(function (c) { return { t: c.t, g: c.g }; });
+  var all = base.concat(extra);
+  if (!all.length) all = (DATA.templates.zh.levels[lvl] || []).slice();
+  return all;
+}
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+function tidySentence(s) {
+  // behaviour phrases are injected mid-sentence and may land after "." and be
+  // lowercase, or start the sentence. Only affects Latin script.
+  return s.replace(/(^|[.!?]\s+)([a-z])/g, function (m, p, c) { return p + c.toUpperCase(); });
+}
+function gen() {
+  var lang = curLang(), lvl = +$('selLvl').value;
+  var heroEn = $('selHero').value;
+  var hero = DATA.heroes.filter(function (h) { return h.en === heroEn; })[0] || DATA.heroes[0];
+  var parts = ($('selBeh').value || '').split('|');
+  var bi = +parts[0];
+  var behObj = null;
+  if (DATA.behaviors[bi]) {
+    var target = parts[1];
+    behObj = DATA.behaviors[bi].list.filter(function (b) { return b.zh === target; })[0] ||
+             DATA.behaviors[bi].list[0];
+  }
+  if (!behObj) behObj = DATA.behaviors[0].list[0];
+
+  var item = pick(pool(lang, lvl));
+  var HN = heroName(hero, lang), BN = behName(behObj, lang), RN = roleLabel(lang, hero.role);
+  var out = item.t.split('{H}').join(HN).split('{B}').join(BN).split('{R}').join(RN);
+  out = tidySentence(out);
+
+  var el = $('out');
+  el.className = 'out';
+  el.textContent = out;
+
+  var gEl = $('gloss');
+  if (lang !== 'zh' && item.g) {
+    var zg = item.g;
+    var ZH = hero.zh, ZB = behObj.zh, ZR = roleLabel('zh', hero.role);
+    zg = zg.split('{H}').join(ZH).split('{B}').join(ZB).split('{R}').join(ZR);
+    gEl.innerHTML = '<b>中文意思</b>';
+    gEl.appendChild(document.createTextNode(zg));
+    gEl.className = 'gloss on';
+  } else {
+    gEl.className = 'gloss';
+    gEl.textContent = '';
+  }
+
+  var meta = $('meta');
+  meta.innerHTML = '';
+  [ heroLabel(hero, lang), behLabel(behObj, lang), LANGNAME[lang], LVL[lvl], roleLabel(lang, hero.role) ]
+    .forEach(function (t) {
+      var i = document.createElement('i');
+      i.textContent = t;
+      meta.appendChild(i);
+    });
+  return out;
+}
+
+function renderList() {
+  var list = $('impList'), cnt = $('impCnt');
+  list.innerHTML = '';
+  if (!custom.length) {
+    list.className = 'list';
+    cnt.textContent = '暂无自定义文本。';
+    return;
+  }
+  list.className = 'list on';
+  var byLang = { zh:0, en:0, kr:0, ja:0 };
+  custom.forEach(function (c, idx) {
+    byLang[c.lang]++;
+    var row = document.createElement('div');
+    row.className = 'item';
+    var tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = LANGNAME[c.lang] + ' · ' + (c.lvl === -1 ? '全部' : 'Lv.' + (c.lvl + 1));
+    var tx = document.createElement('span');
+    tx.className = 'tx';
+    tx.textContent = c.t;
+    if (c.g) {
+      var gx = document.createElement('span');
+      gx.className = 'gx';
+      gx.textContent = '中：' + c.g;
+      tx.appendChild(gx);
+    }
+    var del = document.createElement('button');
+    del.className = 'del';
+    del.type = 'button';
+    del.textContent = '×';
+    del.title = '删除这条';
+    del.addEventListener('click', function () {
+      custom.splice(idx, 1);
+      saveCustom();
+      renderList();
+    });
+    row.appendChild(tag); row.appendChild(tx); row.appendChild(del);
+    list.appendChild(row);
+  });
+  cnt.textContent = '自定义共 ' + custom.length + ' 条（中 ' + byLang.zh + ' · 英 ' + byLang.en +
+                    ' · 한 ' + byLang.kr + ' · 日 ' + byLang.ja + '）';
+}
+function addLines(lines, lang, lvl) {
+  var added = 0;
+  lines.forEach(function (raw) {
+    var s = String(raw).replace(/\r/g, '').trim();
+    if (!s) return;
+    var t = s, g = '';
+    var idx = s.indexOf('##');
+    if (idx > 0) { t = s.slice(0, idx).trim(); g = s.slice(idx + 2).trim(); }
+    if (!t) return;
+    if (t.length > 400) t = t.slice(0, 400);
+    custom.push({ t: t, g: g, lang: lang, lvl: lvl });
+    added++;
+  });
+  if (added) { saveCustom(); renderList(); }
+  return added;
+}
+function parseImport(text) {
+  var s = String(text || '').trim();
+  if (!s) return [];
+  if (s.charAt(0) === '[' || s.charAt(0) === '{') {
+    try {
+      var j = JSON.parse(s);
+      if (Array.isArray(j)) {
+        return j.map(function (x) {
+          if (x && typeof x === 'object') return (x.t || x.text || '') + (x.g ? ' ## ' + x.g : '');
+          return String(x);
+        });
+      }
+      if (j && Array.isArray(j.lines)) {
+        return j.lines.map(function (x) {
+          if (x && typeof x === 'object') return (x.t || x.text || '') + (x.g ? ' ## ' + x.g : '');
+          return String(x);
+        });
+      }
+    } catch (e) {}
+  }
+  return s.split('\n');
+}
+function doImport(text) {
+  var lines = parseImport(text);
+  var lang = $('impLang').value, lvl = +$('impLvl').value;
+  var n = addLines(lines, lang, lvl);
+  var el = $('impText');
+  if (el) el.value = '';
+  toast(n ? ('已导入 ' + n + ' 条到 ' + LANGNAME[lang]) : '没有可导入的内容');
+  return n;
+}
+
+var toastTimer = null;
+function toast(msg) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1600);
+}
+
+$('btnGen').addEventListener('click', function () { gen(); });
+$('btnRnd').addEventListener('click', function () {
+  var h = pick(DATA.heroes);
+  var ci = Math.floor(Math.random() * DATA.behaviors.length);
+  var b = pick(DATA.behaviors[ci].list);
+  $('selLang').value = pick(['zh','en','kr','ja']);
+  fillHeroes();
+  $('selHero').value = h.en;
+  fillBehaviors();
+  $('selBeh').value = ci + '|' + b.zh;
+  $('selLvl').value = Math.floor(Math.random() * 5);
+  gen();
+});
+$('btnCopy').addEventListener('click', function () {
+  var txt = $('out').textContent;
+  if (!txt || $('out').classList.contains('ph')) { toast('还没有可复制的内容'); return; }
+  var g = $('gloss');
+  if (g.classList.contains('on')) txt = txt + '\n（' + g.textContent + '）';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { toast('已复制 ✓'); }, function () { fallbackCopy(txt); });
+  } else { fallbackCopy(txt); }
+});
+function fallbackCopy(txt) {
+  var ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); toast('已复制 ✓'); } catch (e) { toast('复制失败，请手动选中'); }
+  document.body.removeChild(ta);
+}
+$('selLang').addEventListener('change', function () { fillHeroes(); fillBehaviors(); gen(); });
+
+$('btnImp').addEventListener('click', function () { doImport($('impText').value); });
+$('btnFile').addEventListener('click', function () { $('fileInput').click(); });
+$('fileInput').addEventListener('change', function (e) {
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function () { doImport(String(reader.result || '')); };
+  reader.onerror = function () { toast('读取文件失败'); };
+  reader.readAsText(f, 'utf-8');
+  e.target.value = '';
+});
+$('btnExport').addEventListener('click', function () {
+  if (!custom.length) { toast('还没有自定义文本'); return; }
+  var blob = new Blob([JSON.stringify(custom, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ow2-chat-helper-custom.json';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 0);
+  toast('已导出 JSON');
+});
+$('btnClear').addEventListener('click', function () {
+  if (!custom.length) { toast('本来就是空的'); return; }
+  if (!confirm('确定清空全部 ' + custom.length + ' 条自定义文本？')) return;
+  custom = [];
+  saveCustom();
+  renderList();
+  toast('已清空');
+});
+
+loadCustom();
+fillHeroes();
+fillBehaviors();
+renderList();
+gen();
+</script>
+</body>
+</html>
