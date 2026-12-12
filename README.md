@@ -1,6 +1,10 @@
 # OW2 交流小助手
 
+> 🌐 **在线版**：<https://wzc35418.github.io/ow2-chat-helper/>
+> 📦 **仓库**：<https://github.com/wzc35418/ow2-chat-helper>
+
 单文件 HTML，双击 `index.html` 就能用，不需要服务器、不联网、不上传任何内容。
+也可以直接开在线版，手机浏览器一样能用。
 
 ---
 
