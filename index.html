@@ -15,21 +15,19 @@ h1{font-size:23px;margin:0 0 6px;letter-spacing:.5px}
 h1 span{color:var(--acc)}
 .sub{color:var(--mut);font-size:13px;line-height:1.7;margin:0 0 18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.card.tight{padding:10px 12px}
 .hd{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 10px}
 .hd b{font-size:13px;color:var(--txt);font-weight:600}
 .hd em{font-style:normal;font-size:12px;color:var(--acc)}
-.hgrp{margin:0 0 10px}
+.hgrp{margin:0 0 6px}
 .hgrp:last-child{margin-bottom:0}
-.gname{font-size:11px;color:var(--mut);margin:0 0 6px;letter-spacing:.5px}
-.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:4px}
-.hcell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px 4px;
- border:1px solid transparent;border-radius:9px;cursor:pointer;background:transparent;font:inherit;color:inherit}
+.gname{font-size:10px;color:var(--mut);margin:0 0 3px;letter-spacing:.5px;line-height:1.4}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:2px}
+.hcell{display:flex;align-items:center;justify-content:center;padding:2px;
+ border:1px solid transparent;border-radius:7px;cursor:pointer;background:transparent;font:inherit;color:inherit}
 .hcell:hover{background:#1f2337}
 .hcell.on{border-color:var(--acc);background:#232840}
-.hcell img{width:44px;height:44px;border-radius:8px;display:block}
-.hcell span{font-size:10.5px;color:var(--mut);line-height:1.15;text-align:center;
- max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.hcell.on span{color:var(--txt)}
+.hcell img{width:26px;height:26px;border-radius:5px;display:block}
 .grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px}
 @media(max-width:640px){.grid{grid-template-columns:1fr}}
 label{display:block;font-size:12px;color:var(--mut);margin:0 0 6px}
@@ -57,6 +55,8 @@ button:hover{filter:brightness(1.15)}
 .slot-hd.has img{display:block}
 .slot-hn{font-size:12px;color:var(--acc);display:none}
 .slot-hd.has .slot-hn{display:inline}
+.slot-mt{font-size:11px;color:var(--mut);display:none;margin-left:auto}
+.slot-hd.has .slot-mt{display:inline}
 .slot-tx{flex:1;font-size:14.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;color:var(--txt)}
 .slot-tx.ph{color:var(--mut);font-size:12.5px}
 .slot-g{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);
@@ -92,11 +92,11 @@ footer{margin-top:24px;font-size:12px;color:var(--mut);line-height:1.8;text-alig
 <div class="wrap">
   <h1>OW2 <span>交流</span>小助手</h1>
   <p class="sub">
-    点英雄 → 选行为 → 选语言 → 选交流等级 → 生成。下面四个格子各存一条，可以给四个队友分别用。
+    点英雄 → 选行为 → 选语言 → 选交流等级 → 生成。<b>下面四格各自记住自己的英雄 / 行为 / 语言 / 等级</b>，点哪格就切到哪一位队友，不用重新选。
     <b>不含任何脏话、人身攻击或歧视性内容</b>；四种语言各写各的，非中文句子下方会显示中文意思。
   </p>
 
-  <div class="card">
+  <div class="card tight">
     <div class="hd"><b>选英雄</b><em id="heroCur">未选择</em></div>
     <div id="heroGrid"></div>
   </div>
@@ -249,10 +249,7 @@ function renderHeroGrid() {
       img.src = DATA.portraits[h.slug] || '';
       img.alt = h.zh;
       img.loading = 'lazy';
-      var s = document.createElement('span');
-      s.textContent = h.zh;
       b.appendChild(img);
-      b.appendChild(s);
       b.addEventListener('click', function () { selectHero(h.en); });
       grid.appendChild(b);
     });
@@ -341,7 +338,8 @@ function tidySentence(s) {
 function buildLine() {
   var lang = curLang(), lvl = +$('selLvl').value;
   var hero = heroOf(curHero) || DATA.heroes[0];
-  var beh = behOf($('selBeh').value);
+  var behKey = $('selBeh').value;
+  var beh = behOf(behKey);
   var item = pick(pool(lang, lvl));
   var HN = heroName(hero, lang), BN = behName(beh, lang), RN = roleLabel(lang, hero.role);
   var out = item.t.split('{H}').join(HN).split('{B}').join(BN).split('{R}').join(RN);
@@ -352,7 +350,7 @@ function buildLine() {
                  .split('{B}').join(beh.zh)
                  .split('{R}').join(roleLabel('zh', hero.role));
   }
-  return { hero: hero.en, text: out, gloss: g, lang: lang, lvl: lvl, beh: beh.zh };
+  return { hero: hero.en, behKey: behKey, text: out, gloss: g, lang: lang, lvl: lvl, beh: beh.zh };
 }
 
 function renderSlots() {
@@ -378,6 +376,10 @@ function renderSlots() {
         hn.className = 'slot-hn';
         hn.textContent = hero.zh;
         hd.appendChild(hn);
+        var mtag = document.createElement('span');
+        mtag.className = 'slot-mt';
+        mtag.textContent = LANGNAME[s.lang] + ' · ' + LVL[s.lvl].replace('Lv.', 'Lv.');
+        hd.appendChild(mtag);
       }
     }
     d.appendChild(hd);
@@ -415,7 +417,7 @@ function renderSlots() {
       d.appendChild(btns);
     }
 
-    d.addEventListener('click', function () { active = i; renderSlots(); });
+    d.addEventListener('click', function () { setActive(i); });
     box.appendChild(d);
   });
   $('btnGen').textContent = '生成到第 ' + (active + 1) + ' 格';
@@ -438,13 +440,27 @@ function gen() {
   slots.forEach(function (s, i) { if (s && i !== active) usedText[s.text] = 1; });
   var line = buildLine();
   for (var t = 0; t < 20 && usedText[line.text]; t++) line = buildLine();
-  slots[active] = line;
+  slots[active] = line;                    // the slot keeps this context
   var next = -1;
   for (var k = 1; k <= slots.length; k++) {
     var idx = (active + k) % slots.length;
     if (!slots[idx]) { next = idx; break; }
   }
-  if (next >= 0) active = next;
+  if (next >= 0) setActive(next); else renderSlots();
+}
+
+/* clicking a slot restores that teammate's hero / behaviour / language / level */
+function setActive(i) {
+  active = i;
+  var s = slots[i];
+  if (s) {
+    curHero = s.hero;
+    $('selLang').value = s.lang;
+    $('selLvl').value = String(s.lvl);
+    renderHeroGrid();
+    fillBehaviors();
+    if (s.behKey) $('selBeh').value = s.behKey;
+  }
   renderSlots();
 }
 
